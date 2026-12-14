@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RESIDENT EVIL 4 — Village Nightfall</title>
+<link rel="stylesheet" href="style.css?v=5" />
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <!-- ================= HUD ================= -->
+  <div id="hud" class="hidden">
+    <div class="hud-corner tl">
+      <div class="hero-tag"><b id="heroName">ЛЕОН</b><span id="heroRole">Универсал</span></div>
+      <div class="vital">
+        <div class="vital-label">ЗДОРОВЬЕ</div>
+        <div class="bar"><div class="fill hp" id="hpFill"></div></div>
+        <div class="hp-num"><span id="hpNum">100</span> / <span id="hpMax">100</span></div>
+      </div>
+      <div class="vital small">
+        <div class="vital-label">ВЫНОСЛИВОСТЬ</div>
+        <div class="bar"><div class="fill st" id="stFill"></div></div>
+      </div>
+      <div class="herbs">🌿 <b id="herbNum">2</b> <span>травы</span> <kbd>Q</kbd></div>
+      <div class="comp-hud hidden" id="compHud">
+        <div class="comp-top">
+          <span class="comp-dot"></span>
+          <b id="compName">АДА</b>
+          <span id="compState">РЯДОМ</span>
+        </div>
+        <div class="comp-bar"><i id="compHpFill"></i></div>
+      </div>
+    </div>
+
+    <div class="hud-corner tr">
+      <div class="money" id="money">0 <i>₧</i></div>
+      <div class="wave" id="waveInfo">РАУНД 1 / 5</div>
+      <div class="objective" id="objective">Выжить</div>
+    </div>
+
+    <div class="hud-corner bl">
+      <div class="weapon">
+        <div class="weapon-name" id="weaponName">Пистолет</div>
+        <div class="ammo"><span id="ammoMag">10</span><i>/</i><span id="ammoRes">60</span></div>
+        <div class="slots" id="slots"></div>
+        <div class="reload-note" id="reloadNote"></div>
+      </div>
+    </div>
+
+    <div class="hud-corner bc">
+      <div class="hints">
+        <span><kbd>ЛКМ</kbd> огонь</span>
+        <span><kbd>ПКМ</kbd> прицел</span>
+        <span><kbd>R</kbd> перезарядка</span>
+        <span><kbd>ПРОБЕЛ</kbd> удар</span>
+        <span><kbd>F</kbd> напарник</span>
+        <span><kbd>TAB</kbd> кейс</span>
+        <span><kbd>ESC</kbd> пауза</span>
+      </div>
+    </div>
+
+    <div id="banner" class="banner">
+      <div class="banner-title"></div>
+      <div class="banner-sub"></div>
+    </div>
+    <div id="log" class="log"></div>
+    <div id="hurt" class="hurt"></div>
+    <div id="lowhp" class="lowhp"></div>
+  </div>
+
+  <!-- ================= SCREENS ================= -->
+  <div id="screens">
+
+    <!-- MENU -->
+    <section id="screen-menu" class="screen active">
+      <div class="menu-wrap">
+        <div class="eyebrow">Village Nightfall</div>
+        <h1 class="title">RESIDENT<br /><span>EVIL</span> 4</h1>
+        <div class="subtitle">Деревня. Ночь. Патронов мало.</div>
+        <div class="char-select">
+          <div class="char-select-head">
+            <span class="char-select-title">ВЫБЕРИ ГЕРОЯ</span>
+            <span class="char-perk" id="charPerk">Леон: Крит +0.2 · разброс −10%</span>
+          </div>
+          <div class="char-grid" id="charGrid"></div>
+        </div>
+        <div class="char-select comp-select">
+          <div class="char-select-head">
+            <span class="char-select-title">НАПАРНИК</span>
+            <span class="char-perk" id="compNote">Ада: TMP · Не отставай.</span>
+          </div>
+          <div class="comp-grid" id="compGrid"></div>
+        </div>
+        <div class="menu-actions">
+          <button class="btn primary" id="btnStart">НАЧАТЬ ИГРУ</button>
+          <button class="btn ghost" id="btnHowTo">УПРАВЛЕНИЕ</button>
+        </div>
+        <div class="menu-cols">
+          <div class="panel">
+            <h2>Как играть</h2>
+            <ul class="keys">
+              <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> — движение</li>
+              <li><kbd>ЛКМ</kbd> — огонь, <kbd>ПКМ</kbd> — прицел</li>
+              <li><kbd>Shift</kbd> — бег (тратит выносливость)</li>
+              <li><kbd>R</kbd> — перезарядка, <kbd>1</kbd>–<kbd>6</kbd> — оружие</li>
+              <li><kbd>Q</kbd> — трава, <kbd>Пробел</kbd> — удар ногой</li>
+              <li><kbd>F</kbd> — приказ напарнику, <kbd>E</kbd> — поднять раненого</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h2>Советы</h2>
+            <ul class="tips">
+              <li>Стреляй в голову — урон втрое выше.</li>
+              <li>Не жми на спуск впустую: патроны почти не падают с трупов.</li>
+              <li>Удар ногой отбрасывает и оглушает — экономит патроны.</li>
+              <li>Фонарь светит только вперёд. Смотри по сторонам.</li>
+              <li>Патроны лежат в ящиках и выпадают из врагов.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="record" id="record">Лучший результат: —</div>
+      </div>
+    </section>
+
+    <!-- SHOP -->
+    <section id="screen-shop" class="screen">
+      <div class="shop-wrap">
+        <div class="merchant-head">
+          <div class="merchant-icon">🕯️</div>
+          <div class="merchant-text">
+            <h2>Торговец</h2>
+            <p>«Хе-хе... Чужак. Тебе нужно оружие получше — иначе деревня тебя съест.»</p>
+          </div>
+          <div class="shop-money" id="shopMoney">0 <i>₧</i></div>
+        </div>
+        <div class="shop-grid" id="shopGrid"></div>
+        <div class="shop-foot">
+          <div class="shop-hint">Покупки действуют до конца забега.</div>
+          <button class="btn primary" id="btnShopDone">В ДЕРЕВНЮ →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- INVENTORY -->
+    <section id="screen-inventory" class="screen">
+      <div class="inv-wrap">
+        <h2 class="screen-title">АТТАШЕ-КЕЙС</h2>
+        <div id="invBody" class="inv-body"></div>
+        <button class="btn" id="btnInvClose">ЗАКРЫТЬ</button>
+      </div>
+    </section>
+
+    <!-- PAUSE -->
+    <section id="screen-pause" class="screen">
+      <div class="pause-wrap">
+        <h2 class="screen-title">ПАУЗА</h2>
+        <button class="btn primary" id="btnResume">ПРОДОЛЖИТЬ</button>
+        <button class="btn" id="btnRestart">НАЧАТЬ ЗАНОВО</button>
+        <button class="btn ghost" id="btnQuit">В ГЛАВНОЕ МЕНЮ</button>
+      </div>
+    </section>
+
+    <!-- GAME OVER -->
+    <section id="screen-gameover" class="screen">
+      <div class="result-wrap">
+        <h2 class="screen-title dead">ТЫ УМЕР</h2>
+        <p class="result-line" id="goLine">Деревня забрала ещё одного чужака.</p>
+        <div class="stats" id="goStats"></div>
+        <button class="btn primary" id="btnRetry">ПОПРОБОВАТЬ СНОВА</button>
+        <button class="btn ghost" id="btnGoMenu">В МЕНЮ</button>
+      </div>
+    </section>
+
+    <!-- VICTORY -->
+    <section id="screen-victory" class="screen">
+      <div class="result-wrap">
+        <div class="eyebrow">Mission complete</div>
+        <h2 class="screen-title win">ДЕРЕВНЯ ЗАЧИЩЕНА</h2>
+        <p class="result-line">Цепная пила замолчала. Где-то вдалеке — колокол.</p>
+        <div class="stats" id="winStats"></div>
+        <button class="btn primary" id="btnWinAgain">ЕЩЁ РАЗ</button>
+        <button class="btn ghost" id="btnWinMenu">В МЕНЮ</button>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script src="src/audio.js?v=5"></script>
+<script src="src/world.js?v=5"></script>
+<script src="src/data.js?v=5"></script>
+<script src="src/effects.js?v=5"></script>
+<script src="src/player.js?v=5"></script>
+<script src="src/enemies.js?v=5"></script>
+<script src="src/companion.js?v=5"></script>
+<script src="src/render.js?v=5"></script>
+<script src="src/ui.js?v=5"></script>
+<script src="src/game.js?v=5"></script>
+</body>
+</html>
